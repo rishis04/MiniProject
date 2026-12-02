@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Create Blood Request &mdash; Blood Donor Finder{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+  <h1>Create a Blood Request</h1>
+  <p class="hint">
+    Provide only the details needed to coordinate a voluntary contact.
+    <strong>Do not</strong> enter sensitive patient medical records, ward/bed numbers, or personal phone numbers.
+  </p>
+
+  <form action="{{ url_for('requests.create') }}" method="POST" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="field">
+      <label for="patient_alias">Requester / Patient Display Name <span aria-hidden="true">*</span></label>
+      {{ form.patient_alias(id="patient_alias", required=True) }}
+      <span class="hint">You may use your name or a short alias.</span>
+      {% for err in form.patient_alias.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="required_blood_group">Required Blood Group <span aria-hidden="true">*</span></label>
+      {{ form.required_blood_group(id="required_blood_group", required=True) }}
+      {% for err in form.required_blood_group.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="city">City <span aria-hidden="true">*</span></label>
+      {{ form.city(id="city", autocomplete="address-level2", required=True) }}
+      {% for err in form.city.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="hospital_name">Hospital Name (Optional)</label>
+      {{ form.hospital_name(id="hospital_name") }}
+      {% for err in form.hospital_name.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="units_requested">Required Units (Optional)</label>
+      {{ form.units_requested(id="units_requested", inputmode="numeric") }}
+      <span class="hint">Requester-entered estimate only; must be verified by the blood bank or hospital.</span>
+      {% for err in form.units_requested.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="urgency">Urgency <span aria-hidden="true">*</span></label>
+      {{ form.urgency(id="urgency", required=True) }}
+      {% for err in form.urgency.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="description">Short Note (Optional)</label>
+      {{ form.description(id="description", rows="3") }}
+      <span class="hint">Do not include sensitive medical details.</span>
+      {% for err in form.description.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit Blood Request</button>
+  </form>
+</section>
+{% endblock %}

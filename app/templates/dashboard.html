@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard &mdash; Blood Donor Finder{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Welcome, {{ current_user.full_name }}</h1>
+  <p class="hint">
+    City: {{ current_user.city }}
+    &middot;
+    Donor Profile:
+    {% if current_user.donor_profile %}
+      <span class="badge badge-info">{{ current_user.donor_profile.blood_group }}</span>
+      <span class="badge {% if current_user.donor_profile.availability == 'Available' %}badge-success{% else %}badge-neutral{% endif %}">
+        {{ current_user.donor_profile.availability }}
+      </span>
+      {% if current_user.donor_profile.is_searchable %}
+        <span class="badge badge-success">Opted In</span>
+      {% else %}
+        <span class="badge badge-neutral">Opted Out</span>
+      {% endif %}
+    {% else %}
+      <span class="badge badge-neutral">Not created</span>
+    {% endif %}
+  </p>
+
+  <div class="hero-actions" style="margin-top: 1rem;">
+    <a href="{{ url_for('requests.create') }}" class="btn btn-primary">Create Blood Request</a>
+    <a href="{{ url_for('donors.search') }}" class="btn btn-outline">Search Donors</a>
+    <a href="{{ url_for('donors.profile') }}" class="btn btn-outline">Edit Donor Profile</a>
+    <a href="{{ url_for('requests.donor_responses') }}" class="btn btn-outline">
+      Incoming Requests ({{ pending_incoming_count }} pending)
+    </a>
+  </div>
+</section>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">{{ open_requests|length }}</div>
+    <div class="stat-label">My Open Requests</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ closed_requests|length }}</div>
+    <div class="stat-label">My Closed Requests</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ pending_incoming_count }}</div>
+    <div class="stat-label">Pending Incoming Requests</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ total_points }}</div>
+    <div class="stat-label">Community Points</div>
+  </div>
+</div>
+
+<section class="card">
+  <h2>My Open Blood Requests</h2>
+  {% if open_requests %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Blood Group</th>
+            <th>City</th>
+            <th>Urgency</th>
+            <th>Status</th>
+            <th>Contacted</th>
+            <th>Accepted / Pending / Declined</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in open_requests %}
+            {% set pending_c = req.responses|selectattr("status", "equalto", "Pending")|list|length %}
+            {% set accepted_c = req.responses|selectattr("status", "equalto", "Accepted")|list|length %}
+            {% set declined_c = req.responses|selectattr("status", "equalto", "Declined")|list|length %}
+            <tr>
+              <td><a href="{{ url_for('requests.detail', request_id=req.id) }}">#{{ req.id }}</a></td>
+              <td><span class="badge badge-info">{{ req.required_blood_group }}</span></td>
+              <td>{{ req.city }}</td>
+              <td>
+                <span class="badge {% if req.urgency == 'Urgent' %}badge-danger{% else %}badge-neutral{% endif %}">
+                  {{ req.urgency }}
+                </span>
+              </td>
+              <td>{{ req.status }}</td>
+              <td>{{ req.responses|length }}</td>
+              <td>{{ accepted_c }} / {{ pending_c }} / {{ declined_c }}</td>
+              <td>
+                <div class="hero-actions">
+                  <a href="{{ url_for('requests.detail', request_id=req.id) }}" class="btn btn-outline btn-sm">View</a>
+                  <form action="{{ url_for('requests.close', request_id=req.id) }}" method="POST" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline btn-sm">Close</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="hint">You have no open blood requests.</p>
+  {% endif %}
+</section>
+
+{% if closed_requests %}
+<section class="card">
+  <h2>My Closed Requests</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Blood Group</th>
+          <th>City</th>
+          <th>Closed At</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in closed_requests %}
+          <tr>
+            <td>#{{ req.id }}</td>
+            <td>{{ req.required_blood_group }}</td>
+            <td>{{ req.city }}</td>
+            <td>{{ req.closed_at.strftime('%Y-%m-%d %H:%M UTC') if req.closed_at else "—" }}</td>
+            <td><a href="{{ url_for('requests.detail', request_id=req.id) }}" class="btn btn-outline btn-sm">View</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if badges %}
+<section class="card">
+  <h2>My Community Recognition</h2>
+  <div class="hero-actions">
+    {% for badge in badges %}
+      <span class="badge badge-{{ badge.tone }}" title="{{ badge.desc }}">{{ badge.name }}</span>
+    {% endfor %}
+    <a href="{{ url_for('dashboard.community') }}" class="hint">View activity history &rarr;</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

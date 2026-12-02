@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Register &mdash; Blood Donor Finder{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+  <h1>Create an Account</h1>
+  <p class="hint">
+    Register to create a voluntary donor profile or submit a blood request.
+  </p>
+
+  <form action="{{ url_for('auth.register') }}" method="POST" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="field">
+      <label for="full_name">Full Name <span aria-hidden="true">*</span></label>
+      {{ form.full_name(id="full_name", autocomplete="name", required=True) }}
+      {% for err in form.full_name.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="email">Email Address <span aria-hidden="true">*</span></label>
+      {{ form.email(id="email", autocomplete="email", autocorrect="off", autocapitalize="none", spellcheck="false", required=True) }}
+      {% for err in form.email.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="city">City <span aria-hidden="true">*</span></label>
+      {{ form.city(id="city", autocomplete="address-level2", required=True) }}
+      <span class="hint">Used for directory filtering; do not enter your full street address.</span>
+      {% for err in form.city.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="password">Password <span aria-hidden="true">*</span></label>
+      {{ form.password(id="password", autocomplete="new-password", required=True) }}
+      <span class="hint">Minimum 8 characters.</span>
+      {% for err in form.password.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="confirm_password">Confirm Password <span aria-hidden="true">*</span></label>
+      {{ form.confirm_password(id="confirm_password", autocomplete="new-password", required=True) }}
+      {% for err in form.confirm_password.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field-inline">
+      {{ form.consent(id="consent", required=True) }}
+      <label for="consent">{{ form.consent.label.text }} <span aria-hidden="true">*</span></label>
+    </div>
+    {% for err in form.consent.errors %}
+      <p class="field-error" role="alert">{{ err }}</p>
+    {% endfor %}
+
+    <button type="submit" class="btn btn-primary">Register</button>
+  </form>
+
+  <p class="hint" style="margin-top: 1rem;">
+    Already have an account? <a href="{{ url_for('auth.login') }}">Log in here</a>.
+  </p>
+</section>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Search Donors &mdash; Blood Donor Finder{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Search Opted-In Donors</h1>
+  <p class="hint">
+    This directory filter lists only users who explicitly opted in. It is <strong>not</strong> a clinical compatibility engine.
+    Private contact details (email, exact address) are never shown here.
+  </p>
+
+  <search>
+    <form action="{{ url_for('donors.search') }}" method="GET" class="section-grid">
+      {% if selected_request %}
+        <input type="hidden" name="request_id" value="{{ selected_request.id }}">
+      {% endif %}
+
+      <div class="field">
+        <label for="blood_group">Blood Group</label>
+        <select id="blood_group" name="blood_group">
+          <option value="">All blood groups</option>
+          {% for bg in blood_groups %}
+            <option value="{{ bg }}" {% if filters.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="city">City</label>
+        <input type="search" id="city" name="city" value="{{ filters.city }}" placeholder="e.g. Bengaluru" autocorrect="off" autocapitalize="none" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <label for="availability">Stated Availability</label>
+        <select id="availability" name="availability">
+          <option value="">Any availability</option>
+          {% for av in availability_choices %}
+            <option value="{{ av }}" {% if filters.availability == av %}selected{% endif %}>{{ av }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field" style="justify-content: flex-end;">
+        <button type="submit" class="btn btn-primary">Filter Directory</button>
+      </div>
+    </form>
+  </search>
+</section>
+
+<section class="card">
+  <h2>Potential Contacts ({{ donors|length }})</h2>
+
+  {% if donors %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Display Name</th>
+            <th>Blood Group</th>
+            <th>City</th>
+            <th>Locality</th>
+            <th>Stated Availability</th>
+            <th>Contact Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for donor in donors %}
+            <tr>
+              <td>{{ donor.user.full_name }}</td>
+              <td><span class="badge badge-info">{{ donor.blood_group }}</span></td>
+              <td>{{ donor.city }}</td>
+              <td>{{ donor.locality or "—" }}</td>
+              <td>
+                {% if donor.availability == "Available" %}
+                  <span class="badge badge-success">Available</span>
+                {% elif donor.availability == "Unavailable" %}
+                  <span class="badge badge-danger">Unavailable</span>
+                {% else %}
+                  <span class="badge badge-neutral">Not specified</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if open_requests %}
+                  <form action="{{ url_for('requests.send_contact_request', request_id=(selected_request.id if selected_request else open_requests[0].id)) }}" method="POST" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="donor_user_id" value="{{ donor.user_id }}">
+                    {% if not selected_request and open_requests|length > 1 %}
+                      <select name="selected_request_id" aria-label="Select blood request">
+                        {% for req in open_requests %}
+                          <option value="{{ req.id }}">#{{ req.id }} ({{ req.required_blood_group }} - {{ req.city }})</option>
+                        {% endfor %}
+                      </select>
+                    {% endif %}
+                    <button type="submit" class="btn btn-outline btn-sm">Send Contact Request</button>
+                  </form>
+                {% else %}
+                  <a href="{{ url_for('requests.create') }}" class="hint">Create a request first</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="hint">No opted-in donor profiles match the current filters.</p>
+  {% endif %}
+</section>
+{% endblock %}

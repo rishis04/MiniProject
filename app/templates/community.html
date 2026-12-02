@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Community Recognition &mdash; Blood Donor Finder{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Community Recognition &amp; Participation</h1>
+  <p class="hint">
+    Participation points and badges recognize voluntary platform activity (such as completing a profile or responding to a contact request).
+    They are strictly non-monetary and are never conditional on donating blood.
+  </p>
+
+  <div class="stats-grid" style="margin-top: 1rem;">
+    <div class="stat-card">
+      <div class="stat-value">{{ total_points }}</div>
+      <div class="stat-label">Total Participation Points</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ badges|length }}</div>
+      <div class="stat-label">Badges Earned</div>
+    </div>
+  </div>
+
+  <h2>Earned Badges</h2>
+  {% if badges %}
+    <div class="section-grid">
+      {% for badge in badges %}
+        <div class="card">
+          <span class="badge badge-{{ badge.tone }}">{{ badge.name }}</span>
+          <p class="hint" style="margin-top: 0.5rem;">{{ badge.desc }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="hint">Complete your donor profile or respond to a contact request to earn your first badge.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Activity History</h2>
+  {% if activities %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Activity</th>
+            <th>Details</th>
+            <th>Points</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for act in activities %}
+            <tr>
+              <td>{{ act.activity_type }}</td>
+              <td>{{ act.description or "—" }}</td>
+              <td>+{{ act.points }}</td>
+              <td>{{ act.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="hint">No community activity recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

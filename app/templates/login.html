@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Login &mdash; Blood Donor Finder{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+  <h1>Log In</h1>
+  <p class="hint">Sign in to access your dashboard, donor profile, and blood requests.</p>
+
+  <form action="{{ url_for('auth.login', next=request.args.get('next')) }}" method="POST" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="field">
+      <label for="email">Email Address <span aria-hidden="true">*</span></label>
+      {{ form.email(id="email", autocomplete="email", autocorrect="off", autocapitalize="none", spellcheck="false", required=True) }}
+      {% for err in form.email.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="password">Password <span aria-hidden="true">*</span></label>
+      {{ form.password(id="password", autocomplete="current-password", required=True) }}
+      {% for err in form.password.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Log In</button>
+  </form>
+
+  <p class="hint" style="margin-top: 1rem;">
+    New to BloodConnect? <a href="{{ url_for('auth.register') }}">Create an account</a>.
+  </p>
+</section>
+{% endblock %}

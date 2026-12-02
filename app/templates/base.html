@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Blood Donor Finder &amp; Community Support{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="safety-banner" role="region" aria-label="Safety Notice">
+    <div class="container">
+      <strong>Important Notice:</strong> This platform identifies <strong>potential voluntary contacts only</strong>.
+      It is not an emergency service and does not verify medical eligibility, blood compatibility, or guarantee donation.
+      Always consult qualified healthcare professionals or an authorized blood bank.
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('main.index') }}" class="brand">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span>BloodConnect</span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" id="nav-toggle">
+        Menu
+      </button>
+
+      <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+        <ul>
+          <li><a href="{{ url_for('main.index') }}">Home</a></li>
+          {% if current_user is defined and current_user.is_authenticated %}
+            <li><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('donors.search') }}">Find Donors</a></li>
+            <li><a href="{{ url_for('requests.create') }}">New Request</a></li>
+            <li><a href="{{ url_for('donors.profile') }}">Donor Profile</a></li>
+            <li><a href="{{ url_for('requests.donor_responses') }}">Incoming</a></li>
+            <li><a href="{{ url_for('dashboard.community') }}">Community</a></li>
+            <li><a href="{{ url_for('ml_demo.index') }}">ML Demo</a></li>
+            <li>
+              <form action="{{ url_for('auth.logout') }}" method="POST" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+              </form>
+            </li>
+          {% else %}
+            {% block guest_nav %}
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="{{ url_for('auth.login') }}">Login</a></li>
+            <li><a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Register</a></li>
+            {% endblock %}
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list" role="status" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <span>{{ message }}</span>
+              <button type="button" class="alert-close" aria-label="Dismiss message">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Blood Donor Finder &amp; Community Support Platform</strong> &mdash;
+        CSE Mini Project (Batch B-14, Sri Krishna Institute of Technology)
+      </p>
+      <p class="footer-note">
+        Academic prototype. Non-commercial, consent-based contact directory only.
+      </p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

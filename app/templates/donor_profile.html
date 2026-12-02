@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Donor Profile &mdash; Blood Donor Finder{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+  <h1>Voluntary Donor Profile</h1>
+  <p class="hint">
+    Manage your voluntary donor listing. Your profile only appears in search if you explicitly opt in below.
+    Do not enter a full street address or sensitive medical history.
+  </p>
+
+  {% if profile and profile.updated_at %}
+    <p class="hint">
+      Last updated: {{ profile.updated_at.strftime('%Y-%m-%d %H:%M UTC') }}
+      &middot;
+      Directory status:
+      {% if profile.is_searchable %}
+        <span class="badge badge-success">Opted In (Searchable)</span>
+      {% else %}
+        <span class="badge badge-neutral">Opted Out (Hidden)</span>
+      {% endif %}
+    </p>
+  {% endif %}
+
+  <form action="{{ url_for('donors.profile') }}" method="POST" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="field">
+      <label for="blood_group">Blood Group <span aria-hidden="true">*</span></label>
+      {{ form.blood_group(id="blood_group", required=True) }}
+      <span class="hint">Self-reported group for directory filtering; not a medical compatibility check.</span>
+      {% for err in form.blood_group.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="city">City <span aria-hidden="true">*</span></label>
+      {{ form.city(id="city", autocomplete="address-level2", required=True) }}
+      {% for err in form.city.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="locality">Broad Locality (Optional)</label>
+      {{ form.locality(id="locality") }}
+      <span class="hint">Example: "Indiranagar" or "North Zone". Do not enter a house number or street address.</span>
+      {% for err in form.locality.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="availability">Stated Availability <span aria-hidden="true">*</span></label>
+      {{ form.availability(id="availability", required=True) }}
+      {% for err in form.availability.errors %}
+        <span class="field-error" role="alert">{{ err }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="field-inline">
+      {{ form.is_searchable(id="is_searchable") }}
+      <label for="is_searchable">{{ form.is_searchable.label.text }}</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Donor Profile</button>
+  </form>
+</section>
+{% endblock %}

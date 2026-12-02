@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Incoming Contact Requests &mdash; Blood Donor Finder{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Incoming Contact Requests</h1>
+  <p class="hint">
+    Accepting a request indicates only that you are willing to be contacted by the requester.
+    It does not mean you have been medically screened or are committed to donate.
+  </p>
+
+  {% if incoming %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Request #</th>
+            <th>Requester / Alias</th>
+            <th>Blood Group</th>
+            <th>City</th>
+            <th>Urgency</th>
+            <th>Request Status</th>
+            <th>Your Response</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in incoming %}
+            <tr>
+              <td><a href="{{ url_for('requests.detail', request_id=item.request_id) }}">#{{ item.request_id }}</a></td>
+              <td>{{ item.blood_request.patient_alias }}</td>
+              <td><span class="badge badge-info">{{ item.blood_request.required_blood_group }}</span></td>
+              <td>{{ item.blood_request.city }}</td>
+              <td>
+                {% if item.blood_request.urgency == "Urgent" %}
+                  <span class="badge badge-danger">Urgent</span>
+                {% else %}
+                  <span class="badge badge-neutral">Normal</span>
+                {% endif %}
+              </td>
+              <td>{{ item.blood_request.status }}</td>
+              <td>
+                {% if item.status == "Accepted" %}
+                  <span class="badge badge-success">Accepted</span>
+                {% elif item.status == "Declined" %}
+                  <span class="badge badge-danger">Declined</span>
+                {% elif item.status == "Cancelled" %}
+                  <span class="badge badge-neutral">Cancelled</span>
+                {% else %}
+                  <span class="badge badge-warning">Pending</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.status == "Pending" and item.blood_request.status != "Closed" %}
+                  <div class="hero-actions">
+                    <form action="{{ url_for('requests.accept_response', response_id=item.id) }}" method="POST" class="inline-form">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                    </form>
+                    <form action="{{ url_for('requests.decline_response', response_id=item.id) }}" method="POST" class="inline-form">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                    </form>
+                  </div>
+                {% else %}
+                  <span class="hint">Finalized</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="hint">You have no incoming contact requests right now.</p>
+  {% endif %}
+</section>
+{% endblock %}

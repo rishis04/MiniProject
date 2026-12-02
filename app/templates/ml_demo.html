@@ -1,0 +1,304 @@
+
+{% extends "base.html" %}
+
+{% block title %}ML Demonstration &mdash; Blood Donor Finder{% endblock %}
+
+{% block content %}
+
+<div class="alert alert-warning" role="note">
+  <strong>Academic demonstration using synthetic training data.</strong>
+  Model percentages are illustrative estimates, not reliable real-world
+  predictions. They must not determine donor suitability, availability,
+  medical eligibility, or whether a donor should be contacted.
+  This demonstration does not affect donor search results or request statuses.
+</div>
+
+<div class="section-grid">
+
+  <!-- LEFT SECTION -->
+  <section class="card">
+
+    <h1>Decision Tree Classifier Demo</h1>
+
+    <p class="hint">
+      This demonstration combines a donor's recorded response history
+      with the details of a hypothetical current blood request.
+    </p>
+
+    <!-- DONOR HISTORY -->
+    <h2>1. Donor Response History</h2>
+
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-value">{{ accepted_count }}</div>
+        <div class="stat-label">Accepted Requests</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-value">{{ declined_count }}</div>
+        <div class="stat-label">Declined Requests</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-value">{{ total_responses }}</div>
+        <div class="stat-label">Total Completed Responses</div>
+      </div>
+
+    </div>
+
+    {% if total_responses > 0 %}
+
+      <p class="hint">
+        Historical acceptance rate:
+        <strong>{{ historical_acceptance_rate }}%</strong>
+        <br>
+
+        Historical decline rate:
+        <strong>{{ historical_decline_rate }}%</strong>
+      </p>
+
+    {% else %}
+
+      <div class="alert alert-info">
+        No completed response history is available for this account.
+        The model will use zero accepted and declined counts.
+      </div>
+
+    {% endif %}
+
+    <hr>
+
+    <!-- CURRENT REQUEST FORM -->
+    <h2>2. Current Request Details</h2>
+
+    <p class="hint">
+      Select the conditions for a hypothetical request.
+      Donor history is automatically retrieved from the database.
+    </p>
+
+    <form action="{{ url_for('ml_demo.index') }}" method="POST" novalidate>
+
+      {{ form.hidden_tag() }}
+
+      <div class="field">
+        <label for="request_urgency">
+          {{ form.request_urgency.label.text }}
+        </label>
+        {{ form.request_urgency(id="request_urgency") }}
+      </div>
+
+      <div class="field">
+        <label for="distance_band">
+          {{ form.distance_band.label.text }}
+        </label>
+        {{ form.distance_band(id="distance_band") }}
+      </div>
+
+      <div class="field">
+        <label for="stated_availability">
+          {{ form.stated_availability.label.text }}
+        </label>
+        {{ form.stated_availability(id="stated_availability") }}
+      </div>
+
+      <div class="field">
+        <label for="request_time_band">
+          {{ form.request_time_band.label.text }}
+        </label>
+        {{ form.request_time_band(id="request_time_band") }}
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        Run Decision Tree Prediction
+      </button>
+
+    </form>
+
+    <!-- ML PREDICTION -->
+    {% if prediction is not none %}
+
+      <hr>
+
+      <h2>3. Model Prediction Results</h2>
+
+      <p class="hint">
+        The following percentages are produced by the trained
+        Decision Tree using synthetic academic training data.
+      </p>
+
+      <div class="stats-grid">
+
+        <div class="stat-card">
+          <div class="stat-value">
+            {{ prediction.acceptance_percentage }}%
+          </div>
+          <div class="stat-label">Predicted Acceptance</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-value">
+            {{ prediction.decline_percentage }}%
+          </div>
+          <div class="stat-label">Predicted Decline</div>
+        </div>
+
+      </div>
+
+      <!-- VISUAL PERCENTAGE BAR -->
+      <div style="margin-top: 1rem;">
+
+        <div class="prediction-bar">
+
+          <div
+            class="prediction-bar-accept"
+            data-width="{{ prediction.acceptance_percentage }}"
+            title="Predicted acceptance">
+          </div>
+
+          <div
+            class="prediction-bar-decline"
+            data-width="{{ prediction.decline_percentage }}"
+            title="Predicted decline">
+          </div>
+
+        </div>
+
+        <div class="prediction-bar-legend">
+          <span>Green: Acceptance</span>
+          <span>Red: Decline</span>
+        </div>
+
+      </div>
+
+      <div class="alert alert-info" style="margin-top: 1rem;">
+
+        <strong>
+          Predicted illustrative class:
+          {{ prediction.prediction }}
+        </strong>
+
+        <p class="hint" style="margin-bottom: 0;">
+          This is a model output for demonstration only.
+          It is not a guarantee of the donor's response.
+          A donor's previous decisions should never be used
+          to discourage contacting them.
+        </p>
+
+      </div>
+
+    {% endif %}
+
+  </section>
+
+
+  <!-- RIGHT SECTION -->
+  <section class="card">
+
+    <h2>Test Set Model Evaluation</h2>
+
+    <p class="hint">
+      The model is trained and evaluated using synthetic examples,
+      not real donor response records.
+    </p>
+
+    <p class="hint">
+      Training rows: {{ metrics.train_rows }}
+      <br>
+      Testing rows: {{ metrics.test_rows }}
+      <br>
+      Total dataset rows: {{ metrics.dataset_rows }}
+    </p>
+
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-value">
+          {{ (metrics.accuracy * 100)|round(1) }}%
+        </div>
+        <div class="stat-label">Test Accuracy</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-value">
+          {{ (metrics.precision_yes * 100)|round(1) }}%
+        </div>
+        <div class="stat-label">Precision (Yes)</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-value">
+          {{ (metrics.recall_yes * 100)|round(1) }}%
+        </div>
+        <div class="stat-label">Recall (Yes)</div>
+      </div>
+
+    </div>
+
+    <h3>Confusion Matrix (Test Set)</h3>
+
+    <div class="table-wrap">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Actual \ Predicted</th>
+            <th>No</th>
+            <th>Yes</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr>
+            <th>No</th>
+            <td>{{ metrics.confusion_matrix.matrix[0][0] }}</td>
+            <td>{{ metrics.confusion_matrix.matrix[0][1] }}</td>
+          </tr>
+
+          <tr>
+            <th>Yes</th>
+            <td>{{ metrics.confusion_matrix.matrix[1][0] }}</td>
+            <td>{{ metrics.confusion_matrix.matrix[1][1] }}</td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <details style="margin-top: 1rem;">
+
+      <summary style="cursor: pointer; font-weight: 600;">
+        View Decision Tree Rules &amp; Classification Report
+      </summary>
+
+      <h3>Decision Tree Rules</h3>
+
+      <pre style="
+        overflow-x: auto;
+        font-size: 0.8rem;
+        background: #f8fafc;
+        padding: 0.75rem;
+        border-radius: 6px;
+      ">{{ metrics.tree_rules }}</pre>
+
+      <h3>Classification Report</h3>
+
+      <pre style="
+        overflow-x: auto;
+        font-size: 0.8rem;
+        background: #f8fafc;
+        padding: 0.75rem;
+        border-radius: 6px;
+      ">{{ metrics.classification_report }}</pre>
+
+    </details>
+
+  </section>
+
+</div>
+
+{% endblock %}

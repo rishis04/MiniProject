@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Home &mdash; Blood Donor Finder{% endblock %}
+
+{% block content %}
+<section class="hero card">
+  <div class="hero-text">
+    <p class="eyebrow">Voluntary Community Directory</p>
+    <h1>Connect with Voluntary Blood Donors in Your City</h1>
+    <p class="lead">
+      Organize blood requests, discover opted-in potential donors by blood group and city,
+      and track contact responses in one place without scattered messages.
+    </p>
+    <div class="hero-actions">
+      {% if current_user is defined and current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary">Go to Dashboard</a>
+        <a href="{{ url_for('donors.search') }}" class="btn btn-outline">Search Donors</a>
+      {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Register Now</a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline">Log In</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="section-grid">
+  <article class="card">
+    <h2>1. Voluntary Registration</h2>
+    <p>
+      Users create an account and optionally set up a donor profile with their blood group,
+      city, stated availability, and explicit search opt-in consent.
+    </p>
+  </article>
+
+  <article class="card">
+    <h2>2. Consent-Based Contact</h2>
+    <p>
+      Requesters filter opted-in profiles by blood group and city and send in-app contact
+      requests. Private contact details are never exposed in public search results.
+    </p>
+  </article>
+
+  <article class="card">
+    <h2>3. Track &amp; Recognize</h2>
+    <p>
+      Donors accept or decline contact requests, requesters track progress until closure,
+      and participants earn non-monetary community recognition badges.
+    </p>
+  </article>
+</section>
+
+<section class="card disclaimer-card">
+  <h2>Scope &amp; Safety Statement</h2>
+  <ul class="clean-list">
+    <li>This application identifies <strong>potential voluntary contacts only</strong>.</li>
+    <li>It does <strong>not</strong> guarantee donor availability, medical eligibility, or blood compatibility.</li>
+    <li>It is <strong>not</strong> an emergency medical service or blood bank inventory system.</li>
+    <li>An included Decision Tree ML page uses synthetic example data strictly for academic demonstration.</li>
+  </ul>
+</section>
+{% endblock %}
