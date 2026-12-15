@@ -31,6 +31,12 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
 
+    # AI Chatbot (OpenAI-compatible provider; supports GEMMA_* or NVIDIA_* env vars)
+    GEMMA_API_KEY = os.environ.get("GEMMA_API_KEY") or os.environ.get("NVIDIA_API_KEY", "")
+    GEMMA_BASE_URL = os.environ.get("GEMMA_BASE_URL") or os.environ.get("NVIDIA_BASE_URL", "")
+    GEMMA_MODEL = os.environ.get("GEMMA_MODEL") or os.environ.get("NVIDIA_MODEL", "google/gemma-4-26b-a4b")
+    AI_APPROVAL_TTL_MINUTES = int(os.environ.get("AI_APPROVAL_TTL_MINUTES", "15"))
+
 
 class TestConfig(Config):
     TESTING = True

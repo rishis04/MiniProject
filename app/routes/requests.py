@@ -14,6 +14,7 @@ from app.models import (
 from app.services.request_service import (
     close_blood_request,
     create_blood_request,
+    offer_to_be_contacted,
     respond_to_contact_request,
     send_contact_request,
 )
@@ -79,6 +80,39 @@ def create():
     return render_template("create_request.html", form=form)
 
 
+@requests_bp.route("/requests", methods=["GET"])
+@login_required
+def browse():
+    """Show all open / in-progress blood requests to all logged-in users."""
+    blood_group = request.args.get("blood_group", "").strip()
+    city = request.args.get("city", "").strip()
+    urgency = request.args.get("urgency", "").strip()
+
+    query = BloodRequest.query.filter(BloodRequest.status != "Closed")
+    if blood_group in BLOOD_GROUPS:
+        query = query.filter(BloodRequest.required_blood_group == blood_group)
+    if city:
+        query = query.filter(BloodRequest.city.ilike(f"%{city}%"))
+    if urgency in URGENCY_CHOICES:
+        query = query.filter(BloodRequest.urgency == urgency)
+
+    open_requests = query.order_by(BloodRequest.created_at.desc()).all()
+
+    my_responses = {
+        r.request_id: r
+        for r in RequestResponse.query.filter_by(donor_user_id=current_user.id).all()
+    }
+
+    return render_template(
+        "browse_requests.html",
+        open_requests=open_requests,
+        my_responses=my_responses,
+        blood_groups=BLOOD_GROUPS,
+        urgency_choices=URGENCY_CHOICES,
+        filters={"blood_group": blood_group, "city": city, "urgency": urgency},
+    )
+
+
 @requests_bp.route("/requests/<int:request_id>", methods=["GET"])
 @login_required
 def detail(request_id: int):
@@ -86,28 +120,48 @@ def detail(request_id: int):
     if blood_req is None:
         abort(404)
 
-    # Only the request owner or a donor who received a contact request for it can view
     is_owner = blood_req.requester_id == current_user.id
-    is_invited_donor = (
-        RequestResponse.query.filter_by(
-            request_id=blood_req.id, donor_user_id=current_user.id
-        ).first()
-        is not None
-    )
-    if not (is_owner or is_invited_donor):
+    my_response = RequestResponse.query.filter_by(
+        request_id=blood_req.id, donor_user_id=current_user.id
+    ).first()
+
+    # Closed requests remain private to the owner and participating donors
+    if blood_req.status == "Closed" and not (is_owner or my_response is not None):
         abort(403)
 
-    responses = (
-        RequestResponse.query.filter_by(request_id=blood_req.id)
-        .order_by(RequestResponse.created_at.desc())
-        .all()
-    )
+    responses = []
+    if is_owner:
+        responses = (
+            RequestResponse.query.filter_by(request_id=blood_req.id)
+            .order_by(RequestResponse.created_at.desc())
+            .all()
+        )
+
     return render_template(
         "requester_dashboard.html",
         blood_req=blood_req,
         responses=responses,
         is_owner=is_owner,
+        my_response=my_response,
     )
+
+
+@requests_bp.route("/requests/<int:request_id>/offer", methods=["POST"])
+@login_required
+def offer(request_id: int):
+    blood_req = db.session.get(BloodRequest, request_id)
+    if blood_req is None:
+        abort(404)
+    note = request.form.get("response_note")
+    try:
+        offer_to_be_contacted(blood_req, current_user, response_note=note)
+        flash(
+            "You offered to be contacted for this request. The requester can now see your willingness to be contacted.",
+            "success",
+        )
+    except ValueError as exc:
+        flash(str(exc), "warning")
+    return redirect(url_for("requests.detail", request_id=blood_req.id))
 
 
 @requests_bp.route("/requests/<int:request_id>/close", methods=["POST"])

@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}Blood Donor Finder &amp; Community Support{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% if current_user is defined and current_user.is_authenticated %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_chatbot.css') }}">
+  {% endif %}
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -33,6 +37,7 @@
           <li><a href="{{ url_for('main.index') }}">Home</a></li>
           {% if current_user is defined and current_user.is_authenticated %}
             <li><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('requests.browse') }}">Blood Requests</a></li>
             <li><a href="{{ url_for('donors.search') }}">Find Donors</a></li>
             <li><a href="{{ url_for('requests.create') }}">New Request</a></li>
             <li><a href="{{ url_for('donors.profile') }}">Donor Profile</a></li>
@@ -86,6 +91,10 @@
     </div>
   </footer>
 
+  {% if current_user is defined and current_user.is_authenticated %}
+    {% include "components/ai_chatbot.html" %}
+    <script src="{{ url_for('static', filename='js/ai_chatbot.js') }}"></script>
+  {% endif %}
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

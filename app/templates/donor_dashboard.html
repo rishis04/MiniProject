@@ -22,6 +22,7 @@
             <th>Urgency</th>
             <th>Request Status</th>
             <th>Your Response</th>
+            <th>Requester Contact</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -49,6 +50,15 @@
                   <span class="badge badge-neutral">Cancelled</span>
                 {% else %}
                   <span class="badge badge-warning">Pending</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.status == "Accepted" %}
+                  <a href="mailto:{{ item.blood_request.requester.email }}">{{ item.blood_request.requester.email }}</a>
+                {% elif item.status == "Pending" %}
+                  <span class="hint">Visible after accepting</span>
+                {% else %}
+                  <span class="hint">&mdash;</span>
                 {% endif %}
               </td>
               <td>

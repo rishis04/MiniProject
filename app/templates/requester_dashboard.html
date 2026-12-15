@@ -55,9 +55,34 @@
       {% endif %}
       <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline">Back to Dashboard</a>
     </div>
+  {% else %}
+    <div class="hero-actions" style="margin-top: 1rem;">
+      {% if blood_req.status != "Closed" %}
+        {% if my_response %}
+          <span class="badge {% if my_response.status == 'Accepted' %}badge-success{% elif my_response.status == 'Declined' %}badge-danger{% else %}badge-warning{% endif %}">
+            Your status: {{ my_response.status }}
+          </span>
+        {% else %}
+          <form action="{{ url_for('requests.offer', request_id=blood_req.id) }}" method="POST" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-success">Offer to Be Contacted</button>
+          </form>
+        {% endif %}
+      {% endif %}
+      <a href="{{ url_for('requests.browse') }}" class="btn btn-outline">Back to All Requests</a>
+    </div>
+    {% if my_response and my_response.status == "Accepted" %}
+      <div class="alert alert-success" style="margin-top: 1rem;">
+        <div>
+          <strong>Requester Contact Email:</strong>
+          <a href="mailto:{{ blood_req.requester.email }}">{{ blood_req.requester.email }}</a>
+        </div>
+      </div>
+    {% endif %}
   {% endif %}
 </section>
 
+{% if is_owner %}
 <section class="card">
   <h2>Contact Requests &amp; Donor Responses ({{ responses|length }})</h2>
   <p class="hint">
@@ -106,4 +131,5 @@
     <p class="hint">No contact requests have been sent for this blood request yet.</p>
   {% endif %}
 </section>
+{% endif %}
 {% endblock %}

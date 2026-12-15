@@ -1,0 +1,78 @@
+<div id="ai-chatbot-root" class="ai-chatbot-root" aria-live="polite">
+  <button
+    type="button"
+    id="ai-chatbot-fab"
+    class="ai-chatbot-fab"
+    aria-label="Open Blood Donation AI Assistant"
+    aria-expanded="false"
+    aria-controls="ai-chatbot-window"
+    title="Blood Donation AI Assistant"
+  >
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      <path d="M12 7v4"></path>
+      <path d="M10 9h4"></path>
+    </svg>
+  </button>
+
+  <section
+    id="ai-chatbot-window"
+    class="ai-chatbot-window"
+    role="dialog"
+    aria-label="Blood Donation AI Assistant"
+    hidden
+  >
+    <header class="ai-chat-header">
+      <div class="ai-chat-header-info">
+        <div class="ai-chat-title-row">
+          <span class="ai-chat-avatar" aria-hidden="true">+</span>
+          <div>
+            <h2 class="ai-chat-title">Blood Donation AI Assistant</h2>
+            <p class="ai-chat-subtitle">Your intelligent HAI assistant</p>
+          </div>
+        </div>
+        <span id="ai-status-badge" class="ai-status-badge ai-status-checking">
+          <span class="ai-status-dot"></span>
+          <span id="ai-status-text">Checking...</span>
+        </span>
+      </div>
+      <div class="ai-chat-header-actions">
+        <button type="button" id="ai-new-chat-btn" class="ai-icon-btn" title="Start new conversation" aria-label="Start new conversation">
+          &#x21bb;
+        </button>
+        <button type="button" id="ai-close-btn" class="ai-icon-btn" title="Minimize assistant" aria-label="Minimize assistant">
+          &times;
+        </button>
+      </div>
+    </header>
+
+    <div id="ai-chat-messages" class="ai-chat-messages"></div>
+
+    <div id="ai-suggested-prompts" class="ai-suggested-prompts">
+      <button type="button" class="ai-prompt-chip" data-prompt="Find O+ donors in Hassan">Find O+ donors</button>
+      <button type="button" class="ai-prompt-chip" data-prompt="Check my blood request status">My request status</button>
+      <button type="button" class="ai-prompt-chip" data-prompt="I want to create a blood request">Create request</button>
+      <button type="button" class="ai-prompt-chip" data-prompt="How do community points and badges work?">Points &amp; badges</button>
+    </div>
+
+    <div id="ai-typing-indicator" class="ai-typing-indicator" hidden>
+      <span></span><span></span><span></span>
+      <span class="ai-typing-label">Assistant is thinking...</span>
+    </div>
+
+    <form id="ai-chat-form" class="ai-chat-input-bar">
+      <input
+        type="text"
+        id="ai-chat-input"
+        class="ai-chat-input"
+        placeholder="Ask about donors, requests, or status..."
+        maxlength="2000"
+        autocomplete="off"
+        aria-label="Message to Blood Donation AI Assistant"
+      >
+      <button type="submit" id="ai-chat-send" class="ai-chat-send" aria-label="Send message">
+        Send
+      </button>
+    </form>
+  </section>
+</div>

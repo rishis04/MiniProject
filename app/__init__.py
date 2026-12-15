@@ -25,6 +25,8 @@ def create_app(config_class=Config):
     csrf.init_app(app)
 
     from app import models  # noqa: F401
+    from app.ai import models as ai_models  # noqa: F401
+    from app.routes.ai_chat import ai_chat_bp
     from app.routes.auth import auth_bp
     from app.routes.dashboard import dashboard_bp
     from app.routes.donors import donors_bp
@@ -38,5 +40,13 @@ def create_app(config_class=Config):
     app.register_blueprint(donors_bp)
     app.register_blueprint(requests_bp)
     app.register_blueprint(ml_demo_bp)
+    app.register_blueprint(ai_chat_bp)
+
+    if not app.config.get("TESTING"):
+        with app.app_context():
+            try:
+                db.create_all()
+            except Exception:
+                app.logger.exception("Database initialization failed while ensuring tables exist.")
 
     return app

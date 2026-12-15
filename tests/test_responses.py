@@ -60,10 +60,12 @@ def test_end_to_end_contact_request_and_donor_response(app, client):
     res_inc = client.get("/donor/responses")
     assert res_inc.status_code == 200
     assert b"Requester A" in res_inc.data
+    assert b"reqa@example.com" not in res_inc.data
 
     res_acc = client.post("/responses/1/accept", follow_redirects=True)
     assert res_acc.status_code == 200
     assert b"Accepted" in res_acc.data
+    assert b"reqa@example.com" in res_acc.data
 
     # Verify community points & badges
     res_comm = client.get("/community")

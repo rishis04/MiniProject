@@ -132,3 +132,51 @@ def respond_to_contact_request(
 
     db.session.commit()
     return response_record
+
+
+def offer_to_be_contacted(
+    blood_request: BloodRequest,
+    acting_user: User,
+    response_note: str | None = None,
+) -> RequestResponse:
+    """Allow a logged-in user to voluntarily offer to be contacted for an open request."""
+    if blood_request.requester_id == acting_user.id:
+        raise ValueError("You cannot offer to donate on your own blood request.")
+    if blood_request.status == "Closed":
+        raise ValueError("This blood request has already been closed.")
+
+    existing = RequestResponse.query.filter_by(
+        request_id=blood_request.id, donor_user_id=acting_user.id
+    ).first()
+    if existing is not None:
+        if existing.status == "Pending":
+            return respond_to_contact_request(
+                existing, acting_user, accept=True, response_note=response_note
+            )
+        raise ValueError(f"You have already responded to this request ({existing.status}).")
+
+    now = datetime.now(timezone.utc)
+    offer = RequestResponse(
+        request_id=blood_request.id,
+        donor_user_id=acting_user.id,
+        status="Accepted",
+        response_note=response_note.strip()[:300] if response_note and response_note.strip() else None,
+        created_at=now,
+        responded_at=now,
+    )
+    db.session.add(offer)
+
+    if blood_request.status == "Open":
+        blood_request.status = "In Progress"
+
+    db.session.add(
+        CommunityActivity(
+            user_id=acting_user.id,
+            activity_type="Responded to request",
+            description=f"Offered to be contacted for request #{blood_request.id}",
+            points=15,
+        )
+    )
+
+    db.session.commit()
+    return offer

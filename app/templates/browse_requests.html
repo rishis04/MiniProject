@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Open Blood Requests &mdash; Blood Donor Finder{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="hero-actions" style="justify-content: space-between; margin-bottom: 0.5rem;">
+    <h1 style="margin: 0;">Open Blood Requests</h1>
+    <a href="{{ url_for('requests.create') }}" class="btn btn-primary btn-sm">New Blood Request</a>
+  </div>
+  <p class="hint">
+    Browse active voluntary blood requests posted by community members.
+    Offering to be contacted indicates only your willingness to be reached; it does not confirm medical eligibility or compatibility.
+  </p>
+
+  <search>
+    <form action="{{ url_for('requests.browse') }}" method="GET" class="section-grid">
+      <div class="field">
+        <label for="blood_group">Blood Group</label>
+        <select id="blood_group" name="blood_group">
+          <option value="">All blood groups</option>
+          {% for bg in blood_groups %}
+            <option value="{{ bg }}" {% if filters.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="city">City</label>
+        <input type="search" id="city" name="city" value="{{ filters.city }}" placeholder="e.g. Bengaluru" autocorrect="off" autocapitalize="none" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <label for="urgency">Urgency</label>
+        <select id="urgency" name="urgency">
+          <option value="">Any urgency</option>
+          {% for urg in urgency_choices %}
+            <option value="{{ urg }}" {% if filters.urgency == urg %}selected{% endif %}>{{ urg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field" style="justify-content: flex-end;">
+        <button type="submit" class="btn btn-primary">Filter Requests</button>
+      </div>
+    </form>
+  </search>
+</section>
+
+<section class="card">
+  <h2>Active Requests ({{ open_requests|length }})</h2>
+
+  {% if open_requests %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Requester / Alias</th>
+            <th>Blood Group</th>
+            <th>City</th>
+            <th>Hospital</th>
+            <th>Urgency</th>
+            <th>Status</th>
+            <th>Posted</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in open_requests %}
+            {% set my_resp = my_responses.get(req.id) %}
+            <tr>
+              <td><a href="{{ url_for('requests.detail', request_id=req.id) }}">#{{ req.id }}</a></td>
+              <td>{{ req.patient_alias }}</td>
+              <td><span class="badge badge-info">{{ req.required_blood_group }}</span></td>
+              <td>{{ req.city }}</td>
+              <td>{{ req.hospital_name or "—" }}</td>
+              <td>
+                <span class="badge {% if req.urgency == 'Urgent' %}badge-danger{% else %}badge-neutral{% endif %}">
+                  {{ req.urgency }}
+                </span>
+              </td>
+              <td>
+                <span class="badge {% if req.status == 'Open' %}badge-info{% else %}badge-warning{% endif %}">
+                  {{ req.status }}
+                </span>
+              </td>
+              <td>{{ req.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</td>
+              <td>
+                <div class="hero-actions">
+                  <a href="{{ url_for('requests.detail', request_id=req.id) }}" class="btn btn-outline btn-sm">View</a>
+                  {% if req.requester_id == current_user.id %}
+                    <span class="badge badge-neutral">Your Request</span>
+                  {% elif my_resp %}
+                    <span class="badge {% if my_resp.status == 'Accepted' %}badge-success{% elif my_resp.status == 'Declined' %}badge-danger{% else %}badge-warning{% endif %}">
+                      {{ my_resp.status }}
+                    </span>
+                    {% if my_resp.status == 'Accepted' %}
+                      <a href="mailto:{{ req.requester.email }}" class="hint">{{ req.requester.email }}</a>
+                    {% endif %}
+                  {% else %}
+                    <form action="{{ url_for('requests.offer', request_id=req.id) }}" method="POST" class="inline-form">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-success btn-sm">Offer to Contact</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="hint">No open blood requests match your filters.</p>
+  {% endif %}
+</section>
+{% endblock %}
