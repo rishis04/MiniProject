@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const fab = document.getElementById("ai-chatbot-fab");
   const win = document.getElementById("ai-chatbot-window");
+  const expandBtn = document.getElementById("ai-expand-btn");
   const closeBtn = document.getElementById("ai-close-btn");
   const newChatBtn = document.getElementById("ai-new-chat-btn");
   const messagesEl = document.getElementById("ai-chat-messages");
@@ -284,6 +285,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   fab.addEventListener("click", () => toggleWindow(win.hidden));
   closeBtn.addEventListener("click", () => toggleWindow(false));
+  if (expandBtn) {
+    expandBtn.addEventListener("click", () => {
+      const expanded = win.classList.toggle("is-expanded");
+      win.style.width = "";
+      win.style.height = "";
+      expandBtn.setAttribute("aria-pressed", String(expanded));
+      expandBtn.title = expanded ? "Restore assistant size" : "Expand assistant";
+      expandBtn.setAttribute("aria-label", expandBtn.title);
+    });
+  }
 
   newChatBtn.addEventListener("click", async () => {
     try {
